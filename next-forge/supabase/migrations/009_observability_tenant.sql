@@ -39,7 +39,7 @@ BEGIN
       ADD COLUMN IF NOT EXISTS tenant_id UUID REFERENCES tenants (id) ON DELETE RESTRICT;
     UPDATE telemetry_events SET tenant_id = dev_tenant_id WHERE tenant_id IS NULL;
     ALTER TABLE telemetry_events ALTER COLUMN tenant_id SET NOT NULL;
-    ALTER TABLE telemetry_events ALTER COLUMN tenant_id SET DEFAULT dev_tenant_id;
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN tenant_id SET DEFAULT %L', 'telemetry_events', dev_tenant_id);
   END IF;
 
   IF EXISTS (
@@ -50,7 +50,7 @@ BEGIN
       ADD COLUMN IF NOT EXISTS tenant_id UUID REFERENCES tenants (id) ON DELETE RESTRICT;
     UPDATE eval_sessions SET tenant_id = dev_tenant_id WHERE tenant_id IS NULL;
     ALTER TABLE eval_sessions ALTER COLUMN tenant_id SET NOT NULL;
-    ALTER TABLE eval_sessions ALTER COLUMN tenant_id SET DEFAULT dev_tenant_id;
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN tenant_id SET DEFAULT %L', 'eval_sessions', dev_tenant_id);
   END IF;
 
   IF EXISTS (
@@ -61,7 +61,7 @@ BEGIN
       ADD COLUMN IF NOT EXISTS tenant_id UUID REFERENCES tenants (id) ON DELETE RESTRICT;
     UPDATE eval_signals SET tenant_id = dev_tenant_id WHERE tenant_id IS NULL;
     ALTER TABLE eval_signals ALTER COLUMN tenant_id SET NOT NULL;
-    ALTER TABLE eval_signals ALTER COLUMN tenant_id SET DEFAULT dev_tenant_id;
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN tenant_id SET DEFAULT %L', 'eval_signals', dev_tenant_id);
   END IF;
 
   IF EXISTS (
@@ -72,7 +72,7 @@ BEGIN
       ADD COLUMN IF NOT EXISTS tenant_id UUID REFERENCES tenants (id) ON DELETE RESTRICT;
     UPDATE eval_events SET tenant_id = dev_tenant_id WHERE tenant_id IS NULL;
     ALTER TABLE eval_events ALTER COLUMN tenant_id SET NOT NULL;
-    ALTER TABLE eval_events ALTER COLUMN tenant_id SET DEFAULT dev_tenant_id;
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN tenant_id SET DEFAULT %L', 'eval_events', dev_tenant_id);
   END IF;
 
   IF EXISTS (
@@ -83,7 +83,7 @@ BEGIN
       ADD COLUMN IF NOT EXISTS tenant_id UUID REFERENCES tenants (id) ON DELETE RESTRICT;
     UPDATE eval_contract_results SET tenant_id = dev_tenant_id WHERE tenant_id IS NULL;
     ALTER TABLE eval_contract_results ALTER COLUMN tenant_id SET NOT NULL;
-    ALTER TABLE eval_contract_results ALTER COLUMN tenant_id SET DEFAULT dev_tenant_id;
+    EXECUTE format('ALTER TABLE %I ALTER COLUMN tenant_id SET DEFAULT %L', 'eval_contract_results', dev_tenant_id);
   END IF;
 END $$;
 
@@ -157,7 +157,7 @@ BEGIN
   ) THEN
     CREATE TABLE IF NOT EXISTS trace_refs (
       id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      telemetry_event_id  UUID NOT NULL REFERENCES telemetry_events (id) ON DELETE CASCADE,
+      telemetry_event_id  TEXT NOT NULL REFERENCES telemetry_events (id) ON DELETE CASCADE,
       greptime_span_id    TEXT NOT NULL,
       tenant_id           UUID NOT NULL REFERENCES tenants (id) ON DELETE RESTRICT DEFAULT '00000000-0000-4000-8000-000000000001',
       trace_id            TEXT,

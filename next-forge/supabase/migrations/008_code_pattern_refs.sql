@@ -38,7 +38,7 @@ CREATE INDEX IF NOT EXISTS idx_inbox_entries_embedding_hnsw_indexed
 
 CREATE TABLE IF NOT EXISTS code_pattern_refs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  inbox_entry_id UUID NOT NULL REFERENCES inbox_entries (id) ON DELETE CASCADE,
+  inbox_entry_id TEXT NOT NULL REFERENCES inbox_entries (id) ON DELETE CASCADE,
   greptime_id TEXT NOT NULL,
   path TEXT NOT NULL,
   ast_kind TEXT,
